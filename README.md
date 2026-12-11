@@ -64,6 +64,27 @@ Cache settings live in `src/main/resources/application.properties`:
 Search results are invalidated automatically when a product is created,
 updated, or deleted.
 
+## Tests
+
+The endpoint tests use JUnit 5 and `MockMvc` against the full Spring context,
+with a PostgreSQL Testcontainer for the database. They cover registration and
+login, protected endpoints, brand CRUD, product CRUD, and product search
+(including search combined with brand and category filters).
+
+Run them on the host (Docker must be running for the Testcontainer):
+
+```bash
+./mvnw test
+```
+
+Or run the suite as a separate Compose target. This builds the `test` stage of
+the Dockerfile and runs it against an isolated `postgres-test` service, so no
+Testcontainer or Redis instance is required:
+
+```bash
+docker compose --profile test run --rm --build tests
+```
+
 ## Brands
 
 Brands (manufacturers) are managed through `/api/brands`:

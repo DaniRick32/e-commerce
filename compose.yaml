@@ -19,6 +19,24 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+  tests:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: test
+    profiles: ["test"]
+    environment:
+      # The test stack supplies PostgreSQL directly, so Testcontainers is off.
+      TESTCONTAINERS_ENABLED: "false"
+      DB_URL: jdbc:postgresql://postgres-test:5432/ecommerce_test
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
+      PRODUCT_SEARCH_CACHE_ENABLED: "false"
+    depends_on:
+      postgres-test:
+        condition: service_healthy
+    restart: "no"
+
   postgres:
     image: postgres:17-alpine
     environment:
@@ -31,6 +49,22 @@ services:
       - postgres-data:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d ecommerce"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  postgres-test:
+    image: postgres:17-alpine
+    profiles: ["test"]
+    environment:
+      POSTGRES_DB: ecommerce_test
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    # Keep the test database disposable; no volume is shared with the dev stack.
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ecommerce_test"]
       interval: 5s
       timeout: 3s
       retries: 5
