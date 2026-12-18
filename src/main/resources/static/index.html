@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E-commerce</title>
+<style>
+  * { box-sizing: border-box; }
+  :root { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #1f2328; background: #fff; }
+  body { margin: 0; line-height: 1.45; }
+  .skip { position: absolute; left: -999px; top: 0; background: #fff; padding: .5rem .75rem; z-index: 10; }
+  .skip:focus { left: .5rem; top: .5rem; }
+  .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; max-width: 960px; margin: 0 auto; padding: 1rem; }
+  h1 { font-size: 1.35rem; margin: 0; }
+  h2 { font-size: 1.15rem; margin: 0; }
+  h3 { font-size: 1rem; margin: 0 0 .5rem; }
+  main { max-width: 960px; margin: 0 auto; padding: 0 1rem 2rem; }
+  #status { max-width: 960px; margin: 0 auto; padding: 0 1rem; min-height: 1.5rem; font-size: .9rem; color: #57606a; }
+  #status.error { color: #b42318; }
+  .card { border: 1px solid #d0d7de; border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }
+  .subcard { border: 1px solid #d0d7de; border-radius: 6px; padding: .75rem; margin: .75rem 0; background: #f6f8fa; }
+  .auth { max-width: 420px; margin: 2rem auto; }
+  .auth .fields { grid-template-columns: 1fr; }
+  .section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .75rem; }
+  #accountBar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; font-size: .9rem; }
+  .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .6rem .75rem; margin-bottom: .6rem; }
+  .field { display: flex; flex-direction: column; gap: .2rem; font-size: .85rem; color: #57606a; }
+  input { font: inherit; font-size: 1rem; color: #1f2328; padding: .4rem .5rem; border: 1px solid #afb8c1; border-radius: 6px; width: 100%; min-width: 0; }
+  input:focus-visible { outline: 2px solid #0b5cad; outline-offset: 0; border-color: #0b5cad; }
+  button { font: inherit; padding: .4rem .75rem; border-radius: 6px; border: 1px solid transparent; cursor: pointer; }
+  button:focus-visible { outline: 2px solid #0b5cad; outline-offset: 2px; }
+  .primary { background: #0b5cad; color: #fff; }
+  .primary:hover { background: #094a8c; }
+  .ghost { background: #fff; color: #1f2328; border-color: #afb8c1; }
+  .ghost:hover { background: #f3f4f6; }
+  .danger { background: #fff; color: #b42318; border-color: #d0a3a0; }
+  .danger:hover { background: #fdf0ef; }
+  .form-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .actions { white-space: nowrap; }
+  .actions button { padding: .25rem .5rem; font-size: .85rem; margin-right: .25rem; }
+  .table-wrap { overflow-x: auto; margin-top: .75rem; }
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+  th, td { text-align: left; padding: .5rem .6rem; border-bottom: 1px solid #d8dee4; vertical-align: top; }
+  th { font-size: .8rem; color: #57606a; font-weight: 600; }
+  .sub { color: #57606a; font-size: .82rem; margin-top: .1rem; }
+  .empty { color: #57606a; margin: .75rem 0 0; }
+  .details { display: grid; grid-template-columns: max-content 1fr; gap: .3rem .8rem; margin: 0; font-size: .9rem; }
+  .details dt { color: #57606a; }
+  .details dd { margin: 0; }
+  [hidden] { display: none !important; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+</style>
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <h1>E-commerce</h1>
+  <div id="accountBar" hidden>
+    <span id="userLabel"></span>
+    <button type="button" class="ghost" id="signOutBtn">Sign out</button>
+  </div>
+</header>
+
+<p id="status" role="status" aria-live="polite"></p>
+
+<main id="main">
+
+  <section id="authView" class="card auth" aria-labelledby="authHeading">
+    <h2 id="authHeading">Welcome</h2>
+    <p class="sub">Sign in to manage products and brands, or create a new account.</p>
+    <form id="authForm">
+      <div class="fields">
+        <div class="field">
+          <label for="authEmail">Email</label>
+          <input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com" required>
+        </div>
+        <div class="field">
+          <label for="authPassword">Password</label>
+          <input id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="At least 6 characters" required>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="primary">Sign in</button>
+        <button type="button" class="ghost" id="registerBtn">Create account</button>
+      </div>
+    </form>
+  </section>
+
+  <div id="appView" hidden>
+
+    <section class="card" aria-labelledby="productsHeading">
+      <div class="section-head">
+        <h2 id="productsHeading">Products</h2>
+        <button type="button" class="primary" id="newProductBtn">New product</button>
+      </div>
+
+      <form id="productForm" class="subcard" hidden>
+        <h3 id="productFormTitle">New product</h3>
+        <div class="fields">
+          <div class="field"><label for="pName">Name</label><input id="pName" maxlength="150" required></div>
+          <div class="field"><label for="pPrice">Price</label><input id="pPrice" type="number" step="0.01" min="0" required></div>
+          <div class="field"><label for="pStock">Stock</label><input id="pStock" type="number" min="0" value="0"></div>
+          <div class="field"><label for="pCategory">Category ID</label><input id="pCategory" type="number" min="1"></div>
+          <div class="field"><label for="pBrand">Brand ID</label><input id="pBrand" type="number" min="1"></div>
+          <div class="field"><label for="pDescription">Description</label><input id="pDescription"></div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="primary">Save product</button>
+          <button type="button" class="ghost" id="cancelProductBtn">Cancel</button>
+        </div>
+      </form>
+
+      <form id="searchForm" role="search" aria-label="Filter products">
+        <div class="fields">
+          <div class="field"><label for="sQ">Search text</label><input id="sQ" type="search"></div>
+          <div class="field"><label for="sCategory">Category ID</label><input id="sCategory" type="number" min="1"></div>
+          <div class="field"><label for="sBrand">Brand ID</label><input id="sBrand" type="number" min="1"></div>
+          <div class="field"><label for="sMin">Min price</label><input id="sMin" type="number" step="0.01" min="0"></div>
+          <div class="field"><label for="sMax">Max price</label><input id="sMax" type="number" step="0.01" min="0"></div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="primary">Search</button>
+          <button type="button" class="ghost" id="allProductsBtn">Show all products</button>
+        </div>
+      </form>
+
+      <div id="productsList"></div>
+    </section>
+
+    <section class="card" aria-labelledby="brandsHeading">
+      <div class="section-head">
+        <h2 id="brandsHeading">Brands</h2>
+        <button type="button" class="primary" id="newBrandBtn">New brand</button>
+      </div>
+
+      <form id="brandForm" class="subcard" hidden>
+        <h3 id="brandFormTitle">New brand</h3>
+        <div class="fields">
+          <div class="field"><label for="bName">Name</label><input id="bName" maxlength="100" required></div>
+          <div class="field"><label for="bCountry">Country</label><input id="bCountry" maxlength="100"></div>
+          <div class="field"><label for="bRating">Rating (0–5)</label><input id="bRating" type="number" step="0.01" min="0" max="5"></div>
+          <div class="field"><label for="bDescription">Description</label><input id="bDescription"></div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="primary">Save brand</button>
+          <button type="button" class="ghost" id="cancelBrandBtn">Cancel</button>
+        </div>
+      </form>
+
+      <div id="brandsList"></div>
+
+      <div id="brandDetail" class="subcard" hidden>
+        <div class="section-head">
+          <h3 id="brandDetailTitle" tabindex="-1">Brand</h3>
+          <button type="button" class="ghost" id="closeBrandDetailBtn">Close</button>
+        </div>
+        <div id="brandDetailBody"></div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+let token = localStorage.getItem('token') || '';
+let currentUser = null;
+let products = [];
+let brands = [];
+let editingProductId = null;
+let editingBrandId = null;
+let detailBrandId = null;
+let lastDetailTrigger = null;
+
+function say(message, isError = false) {
+  const el = $('status');
+  el.textContent = message || '';
+  el.classList.toggle('error', isError);
+}
+
+async function api(method, path, body) {
+  const headers = {};
+  if (token) headers.Authorization = 'Bearer ' + token;
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+
+  const res = await fetch(path, {
+    method,
+    headers,
+    body: body === undefined ? undefined : JSON.stringify(body)
+  });
+
+  let data = null;
+  const text = await res.text();
+  if (text) {
+    try { data = JSON.parse(text); } catch (e) { data = text; }
+  }
+
+  if (!res.ok) {
+    if (res.status === 401 && token) {
+      resetAuth();
+      throw new Error('Session expired. Please sign in again.');
+    }
+    const message = (data && typeof data === 'object' && (data.message || data.error)) || `Request failed (${res.status})`;
+    throw new Error(message);
+  }
+  return data;
+}
+
+/* ---------- Auth ---------- */
+
+function resetAuth() {
+  token = '';
+  currentUser = null;
+  localStorage.removeItem('token');
+  $('appView').hidden = true;
+  $('accountBar').hidden = true;
+  $('authView').hidden = false;
+}
+
+function signOut() {
+  resetAuth();
+  products = [];
+  brands = [];
+  $('productsList').innerHTML = '';
+  $('brandsList').innerHTML = '';
+  $('brandDetail').hidden = true;
+  $('productForm').hidden = true;
+  $('brandForm').hidden = true;
+  $('newProductBtn').textContent = 'New product';
+  $('newBrandBtn').textContent = 'New brand';
+  say('Signed out.');
+}
+
+async function authenticate(path) {
+  const email = $('authEmail').value.trim();
+  const password = $('authPassword').value;
+  if (!email || !password) {
+    say('Enter your email and password.', true);
+    return;
+  }
+  try {
+    const res = await api('POST', path, { email, password });
+    token = res.token;
+    localStorage.setItem('token', token);
+    $('authForm').reset();
+    await enterApp();
+  } catch (err) {
+    say(err.message, true);
+  }
+}
+
+async function enterApp() {
+  try {
+    currentUser = await api('GET', '/api/users/me');
+  } catch (err) {
+    resetAuth();
+    say(err.message, true);
+    return;
+  }
+  $('authView').hidden = true;
+  $('appView').hidden = false;
+  $('accountBar').hidden = false;
+  $('userLabel').textContent = `${currentUser.email} · ${currentUser.role}`;
+  say(`Signed in as ${currentUser.email}.`);
+  await Promise.all([loadProducts(), loadBrands()]);
+}
+
+/* ---------- Rendering ---------- */
+
+function productTable(list, withActions = true) {
+  if (!list.length) return '<p class="empty">No products found.</p>';
+  const head = withActions ? '<th scope="col">Actions</th>' : '';
+  const rows = list.map(p => `<tr>
+    <td><strong>${esc(p.name)}</strong>${p.description ? `<div class="sub">${esc(p.description)}</div>` : ''}</td>
+    <td>$${Number(p.price).toFixed(2)}</td>
+    <td>${p.stock ?? 0}</td>
+    <td>${esc(p.categoryName || (p.categoryId != null ? '#' + p.categoryId : '—'))}</td>
+    <td>${esc(p.brandName || (p.brandId != null ? '#' + p.brandId : '—'))}</td>
+    ${withActions ? `<td class="actions">
+      <button type="button" class="ghost" data-edit-product="${p.id}" aria-label="Edit ${esc(p.name)}">Edit</button>
+      <button type="button" class="danger" data-delete-product="${p.id}" aria-label="Delete ${esc(p.name)}">Delete</button>
+    </td>` : ''}
+  </tr>`).join('');
+  return `<div class="table-wrap"><table>
+    <caption class="sr-only">Products</caption>
+    <thead><tr>
+      <th scope="col">Name</th><th scope="col">Price</th><th scope="col">Stock</th>
+      <th scope="col">Category</th><th scope="col">Brand</th>${head}
+    </tr></thead>
+    <tbody>${rows}</tbody>
+  </table></div>`;
+}
+
+function renderProducts() {
+  $('productsList').innerHTML = productTable(products);
+}
+
+function renderBrands() {
+  if (!brands.length) {
+    $('brandsList').innerHTML = '<p class="empty">No brands yet.</p>';
+    return;
+  }
+  const rows = brands.map(b => `<tr>
+    <td><strong>${esc(b.name)}</strong>${b.description ? `<div class="sub">${esc(b.description)}</div>` : ''}</td>
+    <td>${esc(b.countryOfMade || '—')}</td>
+    <td>${b.rating != null ? esc(b.rating) : '—'}</td>
+    <td class="actions">
+      <button type="button" class="ghost" data-view-brand="${b.id}" aria-label="View ${esc(b.name)}">View</button>
+      <button type="button" class="ghost" data-brand-products="${b.id}" aria-label="Products of ${esc(b.name)}">Products</button>
+      <button type="button" class="ghost" data-edit-brand="${b.id}" aria-label="Edit ${esc(b.name)}">Edit</button>
+      <button type="button" class="danger" data-delete-brand="${b.id}" aria-label="Delete ${esc(b.name)}">Delete</button>
+    </td>
+  </tr>`).join('');
+  $('brandsList').innerHTML = `<div class="table-wrap"><table>
+    <caption class="sr-only">Brands</caption>
+    <thead><tr>
+      <th scope="col">Name</th><th scope="col">Country</th><th scope="col">Rating</th><th scope="col">Actions</th>
+    </tr></thead>
+    <tbody>${rows}</tbody>
+  </table></div>`;
+}
+
+/* ---------- Products ---------- */
+
+async function loadProducts() {
+  try {
+    products = await api('GET', '/api/products');
+    renderProducts();
+    return true;
+  } catch (err) {
+    say(err.message, true);
+    return false;
+  }
+}
+
+function openProductForm(product) {
+  editingProductId = product ? product.id : null;
+  $('productFormTitle').textContent = product ? `Edit product #${product.id}` : 'New product';
+  $('pName').value = product ? product.name : '';
+  $('pDescription').value = product && product.description ? product.description : '';
+  $('pPrice').value = product ? product.price : '';
+  $('pStock').value = product && product.stock != null ? product.stock : 0;
+  $('pCategory').value = product && product.categoryId != null ? product.categoryId : '';
+  $('pBrand').value = product && product.brandId != null ? product.brandId : '';
+  $('productForm').hidden = false;
+  $('productForm').scrollIntoView({ block: 'nearest' });
+  $('pName').focus();
+}
+
+function closeProductForm(returnFocus = true) {
+  $('productForm').hidden = true;
+  $('productForm').reset();
+  editingProductId = null;
+  if (returnFocus) $('newProductBtn').focus();
+}
+
+$('newProductBtn').addEventListener('click', () => openProductForm(null));
+$('cancelProductBtn').addEventListener('click', () => closeProductForm());
+
+$('productForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const body = {
+    name: $('pName').value.trim(),
+    description: $('pDescription').value.trim() || null,
+    price: $('pPrice').value === '' ? null : Number($('pPrice').value),
+    stock: $('pStock').value === '' ? null : Number($('pStock').value),
+    categoryId: $('pCategory').value === '' ? null : Number($('pCategory').value),
+    brandId: $('pBrand').value === '' ? null : Number($('pBrand').value)
+  };
+  try {
+    if (editingProductId != null) {
+      await api('PATCH', `/api/products/${editingProductId}`, body);
+      say('Product updated.');
+    } else {
+      await api('POST', '/api/products', body);
+      say('Product created.');
+    }
+    closeProductForm(false);
+    await loadProducts();
+  } catch (err) {
+    say(err.message, true);
+  }
+});
+
+$('searchForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const params = new URLSearchParams();
+  const add = (key, value) => { if (value !== '') params.set(key, value); };
+  add('q', $('sQ').value.trim());
+  add('categoryId', $('sCategory').value.trim());
+  add('brandId', $('sBrand').value.trim());
+  add('minPrice', $('sMin').value.trim());
+  add('maxPrice', $('sMax').value.trim());
+  try {
+    const query = params.toString();
+    products = await api('GET', '/api/products/search' + (query ? '?' + query : ''));
+    renderProducts();
+    say(`${products.length} product${products.length === 1 ? '' : 's'} found.`);
+  } catch (err) {
+    say(err.message, true);
+  }
+});
+
+$('allProductsBtn').addEventListener('click', async () => {
+  if (await loadProducts()) {
+    say(`${products.length} product${products.length === 1 ? '' : 's'} shown.`);
+  }
+});
+
+$('productsList').addEventListener('click', async e => {
+  const edit = e.target.closest('[data-edit-product]');
+  if (edit) {
+    const p = products.find(x => x.id === Number(edit.dataset.editProduct));
+    if (p) openProductForm(p);
+    return;
+  }
+  const del = e.target.closest('[data-delete-product]');
+  if (del) {
+    const id = Number(del.dataset.deleteProduct);
+    const p = products.find(x => x.id === id);
+    if (!confirm(`Delete product "${p ? p.name : id}"?`)) return;
+    try {
+      await api('DELETE', `/api/products/${id}`);
+      say('Product deleted.');
+      await loadProducts();
+    } catch (err) {
+      say(err.message, true);
+    }
+  }
+});
+
+/* ---------- Brands ---------- */
+
+async function loadBrands() {
+  try {
+    brands = await api('GET', '/api/brands');
+    renderBrands();
+  } catch (err) {
+    say(err.message, true);
+  }
+}
+
+function openBrandForm(brand) {
+  editingBrandId = brand ? brand.id : null;
+  $('brandFormTitle').textContent = brand ? `Edit brand #${brand.id}` : 'New brand';
+  $('bName').value = brand ? brand.name : '';
+  $('bCountry').value = brand && brand.countryOfMade ? brand.countryOfMade : '';
+  $('bRating').value = brand && brand.rating != null ? brand.rating : '';
+  $('bDescription').value = brand && brand.description ? brand.description : '';
+  $('brandForm').hidden = false;
+  $('brandForm').scrollIntoView({ block: 'nearest' });
+  $('bName').focus();
+}
+
+function closeBrandForm(returnFocus = true) {
+  $('brandForm').hidden = true;
+  $('brandForm').reset();
+  editingBrandId = null;
+  if (returnFocus) $('newBrandBtn').focus();
+}
+
+$('newBrandBtn').addEventListener('click', () => openBrandForm(null));
+$('cancelBrandBtn').addEventListener('click', () => closeBrandForm());
+
+$('brandForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const body = {
+    name: $('bName').value.trim(),
+    countryOfMade: $('bCountry').value.trim() || null,
+    rating: $('bRating').value === '' ? null : Number($('bRating').value),
+    description: $('bDescription').value.trim() || null
+  };
+  try {
+    if (editingBrandId != null) {
+      await api('PATCH', `/api/brands/${editingBrandId}`, body);
+      say('Brand updated.');
+    } else {
+      await api('POST', '/api/brands', body);
+      say('Brand created.');
+    }
+    closeBrandForm(false);
+    await Promise.all([loadBrands(), loadProducts()]);
+  } catch (err) {
+    say(err.message, true);
+  }
+});
+
+async function openBrandDetail(id, mode, trigger) {
+  try {
+    if (mode === 'view') {
+      const b = await api('GET', `/api/brands/${id}`);
+      $('brandDetailTitle').textContent = b.name;
+      $('brandDetailBody').innerHTML = `<dl class="details">
+        <dt>Country</dt><dd>${esc(b.countryOfMade || '—')}</dd>
+        <dt>Rating</dt><dd>${b.rating != null ? esc(b.rating) : '—'}</dd>
+        <dt>Description</dt><dd>${esc(b.description || '—')}</dd>
+      </dl>`;
+    } else {
+      const list = await api('GET', `/api/brands/${id}/products`);
+      const b = brands.find(x => x.id === id);
+      $('brandDetailTitle').textContent = `Products by ${b ? b.name : 'brand #' + id}`;
+      $('brandDetailBody').innerHTML = productTable(list, false);
+    }
+    detailBrandId = id;
+    lastDetailTrigger = trigger || null;
+    $('brandDetail').hidden = false;
+    $('brandDetail').scrollIntoView({ block: 'nearest' });
+    $('brandDetailTitle').focus();
+  } catch (err) {
+    say(err.message, true);
+  }
+}
+
+function closeBrandDetail() {
+  $('brandDetail').hidden = true;
+  detailBrandId = null;
+  if (lastDetailTrigger && document.contains(lastDetailTrigger)) lastDetailTrigger.focus();
+  lastDetailTrigger = null;
+}
+
+$('closeBrandDetailBtn').addEventListener('click', closeBrandDetail);
+
+$('brandsList').addEventListener('click', async e => {
+  const view = e.target.closest('[data-view-brand]');
+  if (view) {
+    await openBrandDetail(Number(view.dataset.viewBrand), 'view', view);
+    return;
+  }
+  const prods = e.target.closest('[data-brand-products]');
+  if (prods) {
+    await openBrandDetail(Number(prods.dataset.brandProducts), 'products', prods);
+    return;
+  }
+  const edit = e.target.closest('[data-edit-brand]');
+  if (edit) {
+    const b = brands.find(x => x.id === Number(edit.dataset.editBrand));
+    if (b) openBrandForm(b);
+    return;
+  }
+  const del = e.target.closest('[data-delete-brand]');
+  if (del) {
+    const id = Number(del.dataset.deleteBrand);
+    const b = brands.find(x => x.id === id);
+    if (!confirm(`Delete brand "${b ? b.name : id}"?`)) return;
+    try {
+      await api('DELETE', `/api/brands/${id}`);
+      say('Brand deleted.');
+      if (detailBrandId === id) closeBrandDetail();
+      await Promise.all([loadBrands(), loadProducts()]);
+    } catch (err) {
+      say(err.message, true);
+    }
+  }
+});
+
+/* ---------- Wire up ---------- */
+
+$('authForm').addEventListener('submit', e => { e.preventDefault(); authenticate('/api/auth/login'); });
+$('registerBtn').addEventListener('click', () => authenticate('/api/auth/register'));
+$('signOutBtn').addEventListener('click', signOut);
+
+if (token) {
+  enterApp();
+} else {
+  resetAuth();
+}
+</script>
+</body>
+</html>
